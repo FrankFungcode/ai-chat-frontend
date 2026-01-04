@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { ChatContainer } from '../components/chat/ChatContainer'
 import { ChatInput } from '../components/chat/ChatInput'
-import { SEND_MESSAGE } from '../graphql/mutations/chat'
+import { SEND_MESSAGE, CLEAR_HISTORY } from '../graphql/mutations/chat'
 import { Message } from '../types/chat'
 import { MessageCircle, Trash2 } from 'lucide-react'
 
 function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([])
   const [sendMessage, { loading }] = useMutation(SEND_MESSAGE)
+  const [clearHistory] = useMutation(CLEAR_HISTORY)
 
   const handleSendMessage = async (content: string) => {
     try {
@@ -29,9 +30,15 @@ function ChatPage() {
     }
   }
 
-  const handleClearHistory = () => {
+  const handleClearHistory = async () => {
     if (window.confirm('确定要清除所有聊天记录吗？')) {
-      setMessages([])
+      try {
+        await clearHistory()
+        setMessages([])
+      } catch (error) {
+        console.error('清除聊天记录失败:', error)
+        alert('清除聊天记录失败，请检查后端服务是否正常运行')
+      }
     }
   }
 
